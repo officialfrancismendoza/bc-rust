@@ -21,6 +21,7 @@ bouncycastle-hybrid = { path = "./crypto/hybrid", default-features = false }
 bouncycastle-modexp = { path = "./crypto/modexp", default-features = false }
 bouncycastle-pqc = { path = "./crypto/pqc", default-features = false }
 bouncycastle-rng = { path = "./crypto/rng", default-features = false }
+bouncycastle-secret-sharing = { path = "./crypto/secret-sharing", default-features = false }
 bouncycastle-utils = { path = "./crypto/utils" }
 
 
@@ -64,6 +65,7 @@ std = [
     "bouncycastle-modexp/std",
     "bouncycastle-hybrid/std",
     "bouncycastle-rng/std",
+    "bouncycastle-secret-sharing/std",
 ]
 alloc = [
     "bouncycastle-core/alloc",
@@ -74,6 +76,7 @@ alloc = [
     "bouncycastle-modexp/alloc",
     "bouncycastle-hybrid/alloc",
     "bouncycastle-rng/alloc",
+    "bouncycastle-secret-sharing/alloc",
 ]
 
 [dependencies]
@@ -85,3 +88,4 @@ bouncycastle-hybrid.workspace = true
 bouncycastle-modexp.workspace = true
 bouncycastle-pqc.workspace = true
 bouncycastle-rng.workspace = true
+bouncycastle-secret-sharing.workspace = true

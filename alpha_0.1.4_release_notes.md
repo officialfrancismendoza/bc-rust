@@ -20,11 +20,11 @@
     * RSA -- RSASSA-PKCS1-v1_5, RSASSA-PSS, RSASVE and RSAES-OAEP, with FIPS 186-5 key generation, at 2048 to
       8192 bits.
     * ML-KEM with its shared secret derived through HKDF.
-* Fewer, larger crates: the library is the umbrella `bouncycastle` over nine crates -- `core`, `digest`, `rng`,
-  `symmetric`, `ec`, `pqc`, `modexp`, `hybrid` and `utils` -- each primitive a module under its old name
-  (`bouncycastle::digest::sha2`, `bouncycastle::pqc::mlkem`), one path per algorithm. `bouncycastle-factory`
-  is removed: algorithms are named by type. Every library crate is `#![no_std]`, with `std` and `alloc`
-  features; a build with `default-features = false` links neither `std` nor an allocator.
+* Fewer, larger crates: the library is the umbrella `bouncycastle` over ten crates -- `core`, `digest`, `rng`,
+  `symmetric`, `ec`, `pqc`, `modexp`, `hybrid`, `secret-sharing` and `utils` -- each primitive a module under its
+  old name (`bouncycastle::digest::sha2`, `bouncycastle::pqc::mlkem`), one path per algorithm.
+  `bouncycastle-factory` is removed: algorithms are named by type. Every library crate is `#![no_std]`, with `std`
+  and `alloc` features; a build with `default-features = false` links neither `std` nor an allocator.
 * Keys own their operations, finished: KEM encapsulation and decapsulation (`EncapsulatingKey` /
   `DecapsulatingKey`), key agreement (`AgreementKey`), key transport and MACs (split into `MACGenerator` /
   `MACVerifier`, the tag a fixed-length array) move onto key objects, as ciphers and signatures did in 0.1.3;
@@ -120,6 +120,8 @@ Every change in this release, in the order it landed.
   `XTS_AES_256` over `bouncycastle_cipher::modes::XTSKey`, taking one data unit of 16 bytes to 2^20 blocks per call;
   the `aes128-xts` / `aes256-xts` CLI commands.
 * CBC-CS -- CBC-CS1/CS2/CS3 (SP 800-38A Addendum) over 128-bit block ciphers, `CTS` being CS3; the CLI is AES-only.
+* Secret sharing -- `bouncycastle-secret-sharing`, Shamir's scheme as OASIS SAM TSS v1.0 specifies it (TSS1), over
+  either of its polynomials; the `tss1-011b` / `tss1-011d` CLI commands.
 * ECDSA -- FIPS 186-5 signatures over P-256, P-384, P-521, secp256k1, brainpoolP256r1, brainpoolP384r1 and
   brainpoolP512r1, with the RFC 6979 deterministic variant, through the `SigningKey` / `DeterministicSigningKey` /
   `VerifyingKey` core roles; the `ecdsa-*` CLI commands.

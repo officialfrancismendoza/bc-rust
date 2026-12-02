@@ -98,8 +98,8 @@ way when adding a harness, or `cargo test --workspace` fails to compile them.
 
 The workspace has four top-level kinds of member:
 
-1. `crypto/*` — the library's sub-crates, plus the spine crates `core`, `core-test-framework` and `cipher-test-framework` described below. Most are one primitive each; `pqc`, `digest`, `symmetric`, `ec`, `modexp` and `hybrid` are family crates, holding their primitives as modules (see [the layout below](#sub-crate-layout-convention)). The set changes over time, so take it from `ls crypto/` or the root `Cargo.toml` rather than from a list here. Each crate is named `bouncycastle-<name>` and depended on internally via the `workspace.dependencies` table in the root `Cargo.toml`; the two test frameworks, `cli` and `mem_usage_benches` are `publish = false`, which works because every dev-dependency is path-only and so is dropped from a packaged crate.
-2. `src/` — the umbrella `bouncycastle` crate, which is just one `pub use` re-export per library crate (`bouncycastle::core`, `::digest`, `::rng`, `::symmetric`, `::ec`, `::pqc`, `::modexp`, `::hybrid`), so a primitive has one path, through its family (`bouncycastle::pqc::mlkem` is `bouncycastle_pqc::mlkem`); there are no flat aliases such as `bouncycastle::mlkem`. It exists so downstream users can pull the whole library with one dependency; it has no code of its own.
+1. `crypto/*` — the library's sub-crates, plus the spine crates `core`, `core-test-framework` and `cipher-test-framework` described below. Most are one primitive each; `pqc`, `digest`, `symmetric`, `ec`, `modexp`, `hybrid` and `secret-sharing` are family crates, holding their primitives as modules (see [the layout below](#sub-crate-layout-convention)). The set changes over time, so take it from `ls crypto/` or the root `Cargo.toml` rather than from a list here. Each crate is named `bouncycastle-<name>` and depended on internally via the `workspace.dependencies` table in the root `Cargo.toml`; the two test frameworks, `cli` and `mem_usage_benches` are `publish = false`, which works because every dev-dependency is path-only and so is dropped from a packaged crate.
+2. `src/` — the umbrella `bouncycastle` crate, which is just one `pub use` re-export per library crate (`bouncycastle::core`, `::digest`, `::rng`, `::symmetric`, `::ec`, `::pqc`, `::modexp`, `::hybrid`, `::secret_sharing`), so a primitive has one path, through its family (`bouncycastle::pqc::mlkem` is `bouncycastle_pqc::mlkem`); there are no flat aliases such as `bouncycastle::mlkem`. It exists so downstream users can pull the whole library with one dependency; it has no code of its own.
 3. `cli/` — the `bc-rust` binary built on top of `bouncycastle`, exposing every primitive as a streaming stdin→stdout subcommand using `clap`.
 4. `mem_usage_benches/` — stand-alone binary crates that measure peak stack usage of algorithms (cannot be done via criterion).
 
@@ -127,6 +127,7 @@ crypto/<name>/
 
 A family crate holds its primitives as modules, each with the layout it had as a crate:
 `bouncycastle-hybrid` (`crypto/hybrid`: `hpke`), `bouncycastle-modexp` (`crypto/modexp`: `rsa`),
+`bouncycastle-secret-sharing` (`crypto/secret-sharing`: `tss1`),
 `bouncycastle-digest` (`crypto/digest`: `blake2`,
 `blake3`, `concatkdf`, `hkdf`, `hmac`, `pbkdf2`, `ripemd`, `scrypt`, `sha1`, `sha2`, `sha3`, `sm3`,
 `x963kdf`), `bouncycastle-ec` (`crypto/ec`: `dhkem`, `eccdh`, `ecdsa`, `ed25519`, `ed448`, `sm2`, `x25519`, `x448`, beside the
@@ -162,10 +163,10 @@ arithmetic tests at the root (`sm2_field_tests.rs`) and the `sm2` module's (`sm2
 
 Every library crate is `#![no_std]` (the two test frameworks are not), and the workspace dependency table takes every
 one that has features with `default-features = false`, so a `--no-default-features` build of a library crate, or of the
-umbrella, has no `std` and no allocator. Each of `core`, `digest`, `symmetric`, `ec`, `pqc`, `modexp`, `hybrid`, `rng`
-and the umbrella has `default = ["std"]`, `std` implying `alloc`, and both forwarding to the crates below, except that
-`rng`'s forward to nothing (see the third point). `alloc` gates everything that needs a heap (the `Vec`-, `String`- and
-`SecretVec`-returning one-shots and the `_boxed` finals in `core`, scrypt's `derive_key_out` and the `Vec` one-shots in `digest` and
+umbrella, has no `std` and no allocator. Each of `core`, `digest`, `symmetric`, `ec`, `pqc`, `modexp`, `hybrid`,
+`secret-sharing`, `rng` and the umbrella has `default = ["std"]`, `std` implying `alloc`, and both forwarding to the
+crates below, except that `rng`'s forward to nothing (see the third point). `alloc` gates everything that needs a
+heap (the `Vec`-, `String`- and `SecretVec`-returning one-shots and the `_boxed` finals in `core`, scrypt's `derive_key_out` and the `Vec` one-shots in `digest` and
 `symmetric`, SM2's `encrypt` / `decrypt` in `ec`, HPKE's `seal` / `open` in `hybrid`,
 `SP800_90A_DRBG::generate` in `rng`). Nothing is gated on `std` alone except `bouncycastle-rng`'s
 constructors that seed from the operating system (`new_from_os`, `Default`) and its optional `getrandom`
@@ -665,7 +666,7 @@ Twelve workflows under `.github/workflows/`, all triggered by pull requests:
   `dev_scripts/aes_ct_harness` for thumbv6m and riscv32i and greps the assembly of the AES round-key
   widening for a multiply, call or branch (see the comment on `PlaneWord::splat` in `crypto/symmetric/src/aes/bitslice.rs`).
 - `no-std.yml`: the bare-metal build check on **nightly** with `rust-src`: `cargo check -Zbuild-std=core
-  --target thumbv6m-none-eabi --no-default-features` on the nine library crates and the umbrella, which
+  --target thumbv6m-none-eabi --no-default-features` on the ten library crates and the umbrella, which
   fails on a use of `std` or of an allocator, since `-Zbuild-std=core` builds no `alloc`, and on a path to
   `getrandom`, which has no backend for that target.
 - `oaep-ct.yml`: `dev_scripts/check_oaep_ct.sh` with valgrind and **nightly** `rust-src`: runs

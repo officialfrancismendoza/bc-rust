@@ -7,4 +7,5 @@ pub use bouncycastle_hybrid as hybrid;
 pub use bouncycastle_modexp as modexp;
 pub use bouncycastle_pqc as pqc;
 pub use bouncycastle_rng as rng;
+pub use bouncycastle_secret_sharing as secret_sharing;
 pub use bouncycastle_symmetric as symmetric;

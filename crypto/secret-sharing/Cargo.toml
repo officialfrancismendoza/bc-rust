@@ -1,0 +1,32 @@
+[package]
+name = "bouncycastle-secret-sharing"
+version.workspace = true
+edition.workspace = true
+
+[features]
+# `alloc` adds TSS1's `split` and `recombine`, which return `SecretVec`s, and with `std` forwards to
+# `bouncycastle-core`; without it the crate links no allocator and keeps the `_out` forms.
+default = ["std"]
+std = ["alloc", "bouncycastle-core/std"]
+alloc = ["bouncycastle-core/alloc"]
+
+[dependencies]
+bouncycastle-core.workspace = true
+bouncycastle-utils.workspace = true
+
+[dev-dependencies]
+# The tests, benches and doc examples use `SecretVec` and the hex one-shots.
+bouncycastle-core = { workspace = true, features = ["std"] }
+# The KMIP vectors of bc-test-data, and the RNGs that fail or come up short.
+bouncycastle-core-test-framework.workspace = true
+# The tests and doc examples seed a DRBG from the operating system.
+bouncycastle-rng = { workspace = true, features = ["std"] }
+criterion.workspace = true
+
+[[bench]]
+name = "tss1_benches"
+harness = false
+
+[[test]]
+name = "tss1_alloc_tests"
+required-features = ["alloc"]
